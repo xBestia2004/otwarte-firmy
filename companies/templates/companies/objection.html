@@ -1,0 +1,22 @@
+{% extends "companies/base.html" %}
+{% block title %}Sprzeciw (RODO) - {{ site_name }}{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-xl px-4 py-14 sm:px-6">
+  <h1 class="font-serif text-3xl font-medium tracking-tight">Sprzeciw wobec przetwarzania danych</h1>
+  <p class="mt-3 text-zinc-600 dark:text-zinc-400">
+    Masz prawo zgłosić sprzeciw (art. 21 RODO). Opisz sprawę i, jeśli możesz, podaj numer KRS podmiotu,
+    którego dotyczy wniosek. Odpowiemy na podany e-mail. Formularz nie jest publiczny.
+  </p>
+  <form method="post" class="mt-8 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="rounded-xl bg-teal-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-700">Wyślij sprzeciw</button>
+  </form>
+</section>
+{% endblock %}

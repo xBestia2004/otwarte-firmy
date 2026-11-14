@@ -1,0 +1,49 @@
+{% extends "companies/base.html" %}
+{% block title %}Polityka prywatności - {{ site_name }}{% endblock %}
+{% block content %}
+<article class="prose-custom mx-auto max-w-2xl px-4 py-14 sm:px-6">
+  <h1 class="font-serif text-3xl font-medium tracking-tight">Polityka prywatności</h1>
+  <p class="mt-4 leading-relaxed text-zinc-600 dark:text-zinc-400">
+    Otwarte Firmy to bezpłatny, otwarty projekt, który pokazuje dane z <strong>jawnych, oficjalnych rejestrów</strong>
+    (przede wszystkim Krajowego Rejestru Sądowego i wykazu podatników VAT). Nie kopiujemy cudzych serwisów
+    i nie budujemy płatnej bazy.
+  </p>
+
+  <h2 class="mt-10 text-lg font-semibold">Jakie dane przetwarzamy</h2>
+  <ul class="mt-3 list-disc space-y-2 pl-5 text-zinc-700 dark:text-zinc-300">
+    <li>dane podmiotów wpisanych do KRS: nazwa, forma prawna, identyfikatory (KRS, NIP, REGON), adres siedziby, kapitał, organy, PKD;</li>
+    <li>status podatnika VAT z białej listy Ministerstwa Finansów;</li>
+    <li>dla jednoosobowych działalności (CEIDG, REGON): nazwa firmy, NIP, REGON, status, daty, PKD i miejscowość/gmina wykonywania działalności, bez adresu ulicznego;</li>
+    <li>status numeru VAT-UE z VIES (Komisja Europejska) i numer LEI z GLEIF;</li>
+    <li>imiona i nazwiska osób wpisanych do organów: <em>w takiej postaci, w jakiej podaje je otwarte API KRS</em> (zanonimizowane), a jeśli operator przepisał je z urzędowego odpisu KRS, w pełnej postaci (skład organów jest jawny, art. 8 ustawy o KRS).</li>
+  </ul>
+
+  <h2 class="mt-10 text-lg font-semibold">Czego nie przetwarzamy</h2>
+  <ul class="mt-3 list-disc space-y-2 pl-5 text-zinc-700 dark:text-zinc-300">
+    <li>numerów PESEL (nawet maskowanych, usuwamy je przed zapisem);</li>
+    <li>telefonów, e-maili i innych danych kontaktowych z odpisów;</li>
+    <li>numerów rachunków bankowych z białej listy VAT (MVP ich nie przechowuje).</li>
+  </ul>
+
+  <h2 class="mt-10 text-lg font-semibold">Podstawa i cel</h2>
+  <p class="mt-3 leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Dane rejestrowe spółek są jawne na mocy przepisów o KRS i o otwartych danych.
+    Pokazujemy je, żeby każdy mógł sprawdzić podmiot u źródła, z datą odczytu.
+    Każdą osobę oznaczamy tylko nieodwracalnym skrótem SHA-256 wyliczonym z imienia i nazwiska
+    (bez PESEL-u), żeby dało się spiąć funkcje tej samej osoby bez budowania potajemnego profilu.
+  </p>
+
+  <h2 class="mt-10 text-lg font-semibold">Sprzeciw</h2>
+  <p class="mt-3 leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Jeśli uważasz, że Twoje dane nie powinny być tu pokazywane, złóż
+    <a class="text-teal-800 underline underline-offset-2 dark:text-teal-300" href="{% url 'objection' %}">sprzeciw (art. 21 RODO)</a>.
+    Do obsługi sprzeciwu potrzebujemy imienia, nazwiska i adresu e-mail, tylko w tym celu.
+  </p>
+
+  <h2 class="mt-10 text-lg font-semibold">Administrator</h2>
+  <p class="mt-3 leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Na etapie szkicu projektu administratorem jest autor, Dariusz Kisiel.
+    Kontakt: przez formularz sprzeciwu albo dane podane w repozytorium po publikacji.
+  </p>
+</article>
+{% endblock %}

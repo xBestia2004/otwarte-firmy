@@ -1,0 +1,10 @@
+{% if snapshot %}
+  <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+    <span>Źródło:</span>
+    <a class="underline decoration-zinc-300 underline-offset-2 hover:text-teal-800 dark:decoration-zinc-600 dark:hover:text-teal-300" href="{{ snapshot.url }}" rel="noopener noreferrer" target="_blank">{{ snapshot.get_source_display }}</a>
+    <span>· pobrano {{ snapshot.retrieved_at|date:"j E Y, H:i" }}</span>
+    {% if snapshot.note %}
+      <span>· {{ snapshot.note }}</span>
+    {% endif %}
+  </p>
+{% endif %}

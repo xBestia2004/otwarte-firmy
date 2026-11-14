@@ -1,0 +1,19 @@
+{
+  "countryCode" : "PL",
+  "vatNumber" : "7740001454",
+  "requestDate" : "2026-11-14T00:31:37.571Z",
+  "valid" : true,
+  "requestIdentifier" : "",
+  "name" : "ORLEN SPÓŁKA AKCYJNA",
+  "address" : "CHEMIKÓW 7\n09-411 PŁOCK",
+  "traderName" : "---",
+  "traderStreet" : "---",
+  "traderPostalCode" : "---",
+  "traderCity" : "---",
+  "traderCompanyType" : "---",
+  "traderNameMatch" : "NOT_PROCESSED",
+  "traderStreetMatch" : "NOT_PROCESSED",
+  "traderPostalCodeMatch" : "NOT_PROCESSED",
+  "traderCityMatch" : "NOT_PROCESSED",
+  "traderCompanyTypeMatch" : "NOT_PROCESSED"
+}

@@ -1,0 +1,27 @@
+{% extends "companies/base.html" %}
+{% block title %}API, {{ site_name }}{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  <p class="text-xs font-medium uppercase tracking-[0.16em] text-teal-800 dark:text-teal-400">Dla programistów</p>
+  <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight">Bezpłatne API</h1>
+  <p class="mt-4 text-zinc-600 dark:text-zinc-400">
+    Tylko odczyt, JSON, bez klucza i bez rejestracji. Każda sekcja odpowiedzi ma własne źródło:
+    nazwę rejestru, adres URL i datę odczytu. CORS jest włączony dla GET.
+    Limit: <strong>{{ rate_limit }}</strong> zapytań na {{ rate_window }} s z jednego adresu IP
+    (nagłówki <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>; po przekroczeniu kod 429 i <code>Retry-After</code>).
+  </p>
+  <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-500">Endpointy</h2>
+  <ul class="mt-3 space-y-3 text-sm">
+    <li><code>GET {{ base }}firma/krs/&lt;KRS&gt;</code>: podmiot po numerze KRS</li>
+    <li><code>GET {{ base }}firma/nip/&lt;NIP&gt;</code>: podmiot po NIP</li>
+    <li><code>GET {{ base }}firma/regon/&lt;REGON&gt;</code>: podmiot po REGON (9 albo 14 cyfr)</li>
+    <li><code>GET {{ base }}szukaj?q=&lt;tekst&gt;</code>: wyszukiwanie (nazwa, NIP, KRS, REGON, LEI, VAT-UE); <code>&amp;rejestry=1</code> dołącza CEIDG i GLEIF</li>
+  </ul>
+  <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-500">Przykład</h2>
+  <pre class="mt-3 overflow-x-auto rounded-xl bg-zinc-900 p-4 text-xs text-zinc-100">curl {{ base }}firma/krs/0000028860</pre>
+  <p class="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
+    Pełny opis pól jest w pliku <code>docs/api.md</code> w repozytorium. Dane pochodzą z oficjalnych rejestrów;
+    API nigdy nie zwraca numerów PESEL, telefonów, e-maili ani adresów ulicznych osób fizycznych.
+  </p>
+</article>
+{% endblock %}

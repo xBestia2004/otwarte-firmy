@@ -1,0 +1,30 @@
+{% extends "companies/base.html" %}
+{% block title %}Nie znaleziono - {{ site_name }}{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-xl px-4 py-16 sm:px-6">
+  <p class="text-sm font-medium text-zinc-500">404</p>
+  <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight">Nie mamy jeszcze tego podmiotu</h1>
+  <p class="mt-3 text-zinc-600 dark:text-zinc-400">
+    W lokalnej bazie nie ma podmiotu o numerze {{ kind }} <span class="font-medium tabular-nums">{{ value }}</span>.
+    {% if tried_live %}
+      {% if kind == "LEI" %}Sprawdziliśmy też bazę GLEIF.{% else %}Sprawdziliśmy też rejestr REGON (BIR){% if kind == "NIP" %} i, gdy się dało, otwarte API KRS{% endif %}{% if ceidg_enabled %} oraz CEIDG{% endif %}.{% endif %}
+    {% endif %}
+  </p>
+  {% if live_error %}
+    <p class="mt-3 text-sm text-amber-800 dark:text-amber-200">{{ live_error }}</p>
+  {% endif %}
+  {% if kind == "KRS" %}
+    <form method="post" action="{% url 'fetch-company' %}" class="mt-8 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="krs" value="{{ value }}">
+      <button type="submit" class="rounded-xl bg-teal-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-700">Pobierz odpis z otwartego API KRS</button>
+    </form>
+  {% else %}
+    <p class="mt-6 text-sm text-zinc-500">
+      Wejście na ten adres samo odpytuje urzędowe rejestry. Jeśli znasz numer KRS,
+      <a class="underline" href="{% url 'fetch-company' %}">pobierz odpis z API KRS</a>.
+    </p>
+  {% endif %}
+  <p class="mt-6"><a class="text-sm underline" href="{% url 'home' %}">Wróć do wyszukiwarki</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "companies/base.html" %}
+{% block title %}LEI {{ record.lei }} - {{ site_name }}{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  <p class="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">Rekord LEI · GLEIF</p>
+  <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight">{{ record.legal_name }}</h1>
+  <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+    <div><dt class="text-zinc-500">LEI</dt><dd class="font-medium tabular-nums">{{ record.lei }}</dd></div>
+    <div><dt class="text-zinc-500">Status rejestracji</dt><dd class="font-medium">{{ record.registration_status|lower|default:"-" }}</dd></div>
+    <div><dt class="text-zinc-500">Status podmiotu</dt><dd class="font-medium">{{ record.entity_status|lower|default:"-" }}</dd></div>
+    <div><dt class="text-zinc-500">Kraj / miasto</dt><dd class="font-medium">{{ record.country }}{% if record.city %} · {{ record.city }}{% endif %}</dd></div>
+    {% if record.registered_as %}
+      <div><dt class="text-zinc-500">Numer w rejestrze ({{ record.registered_at|default:"-" }})</dt><dd class="font-medium tabular-nums">{{ record.registered_as }}</dd></div>
+    {% endif %}
+    {% if record.next_renewal_date %}
+      <div><dt class="text-zinc-500">Następne odnowienie</dt><dd class="font-medium">{{ record.next_renewal_date }}</dd></div>
+    {% endif %}
+  </dl>
+  <p class="mt-6 text-xs text-zinc-500">
+    Źródło: <a class="underline" href="{{ record.url }}" rel="noopener noreferrer" target="_blank">GLEIF</a> (dane CC0)
+    · pobrano {{ retrieved_at|date:"j E Y, H:i" }}.
+    Ten podmiot nie jest powiązany z polskim KRS, więc nie zapisujemy go w lokalnej bazie.
+  </p>
+  <p class="mt-6"><a class="text-sm underline" href="{% url 'home' %}">Wróć do wyszukiwarki</a></p>
+</article>
+{% endblock %}

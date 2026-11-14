@@ -1,0 +1,3 @@
+-r requirements.txt
+# Tylko do testów (odczyt tekstu z raportu PDF).
+pypdf>=4,<7

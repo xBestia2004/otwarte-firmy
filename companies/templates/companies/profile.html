@@ -1,0 +1,336 @@
+{% extends "companies/base.html" %}
+{% load firma %}
+{% block title %}{{ company.name }} - {{ site_name }}{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+
+  {% if company.is_example %}
+    <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
+      To są <strong>dane przykładowe</strong> wczytane z fixture (API było niedostępne przy starcie).
+      Możesz pobrać świeży odpis:
+      <a class="underline" href="{% url 'fetch-company' %}?krs={{ company.krs }}">odśwież z API KRS</a>.
+    </div>
+  {% endif %}
+
+  {# ----- Nagłówek ----- #}
+  <header class="border-b border-zinc-200 pb-8 dark:border-zinc-800">
+    <p class="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
+      {% if company.legal_form %}{{ company.legal_form }}{% else %}Podmiot{% endif %}
+      {% if company.seat_city %} · {{ company.seat_city }}{% endif %}
+    </p>
+    <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">{{ company.name }}</h1>
+    <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+      {% if company.krs %}
+        <div><dt class="text-xs text-zinc-500">KRS</dt><dd class="font-medium tabular-nums">{{ company.krs }}</dd></div>
+      {% endif %}
+      {% if company.nip %}
+        <div><dt class="text-xs text-zinc-500">NIP</dt><dd class="font-medium tabular-nums">{{ company.nip }}</dd></div>
+      {% endif %}
+      {% if company.regon %}
+        <div><dt class="text-xs text-zinc-500">REGON</dt><dd class="font-medium tabular-nums">{{ company.regon }}</dd></div>
+      {% endif %}
+      {% if vat %}
+        <div>
+          <dt class="text-xs text-zinc-500">VAT</dt>
+          <dd class="font-medium">{{ vat.status }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+    {% include "companies/partials/source.html" with snapshot=registry_snapshot %}
+    <p class="mt-5 flex flex-wrap gap-3 text-sm">
+      {% if company.krs %}
+        <a class="rounded-xl bg-teal-900 px-4 py-2 font-medium text-white hover:bg-teal-800 dark:bg-teal-700" href="{% url 'report-krs' company.krs %}">Pobierz raport PDF</a>
+        <a class="rounded-xl border border-zinc-300 px-4 py-2 font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800" href="{% url 'api-krs' company.krs %}">JSON (API)</a>
+      {% elif company.nip %}
+        <a class="rounded-xl bg-teal-900 px-4 py-2 font-medium text-white hover:bg-teal-800 dark:bg-teal-700" href="{% url 'report-nip' company.nip %}">Pobierz raport PDF</a>
+        <a class="rounded-xl border border-zinc-300 px-4 py-2 font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800" href="{% url 'api-nip' company.nip %}">JSON (API)</a>
+      {% endif %}
+      <span class="self-center text-xs text-zinc-500">Bezpłatnie, bez rejestracji.</span>
+    </p>
+  </header>
+
+  <div class="mt-10 grid gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+
+      {# ----- W skrócie ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="w-skrocie">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">W skrócie</h2>
+        <dl class="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
+          <div>
+            <dt class="text-zinc-500">Forma prawna</dt>
+            <dd class="mt-0.5 font-medium">{{ company.legal_form|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500">Siedziba</dt>
+            <dd class="mt-0.5 font-medium">{{ company.seat_line|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500">Adres</dt>
+            <dd class="mt-0.5 font-medium">
+              {% if is_sole_trader %}
+                {{ company.seat_line|default:"-" }}
+                <span class="block mt-1 text-xs font-normal text-zinc-500">Adres uliczny osoby fizycznej nie jest przechowywany ani wyświetlany.</span>
+              {% else %}
+                {{ company.address_line|default:"-" }}
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500">Kapitał zakładowy</dt>
+            <dd class="mt-0.5 font-medium tabular-nums">{{ company.share_capital|pl_money:company.share_capital_currency }}</dd>
+          </div>
+          {% if pkd_primary %}
+            <div class="sm:col-span-2">
+              <dt class="text-zinc-500">Przeważający PKD</dt>
+              <dd class="mt-0.5 font-medium">{{ pkd_primary.0.code }} · {{ pkd_primary.0.description }}</dd>
+            </div>
+          {% endif %}
+          {% if company.website %}
+            <div class="sm:col-span-2">
+              <dt class="text-zinc-500">Strona www (z odpisu)</dt>
+              <dd class="mt-0.5"><a class="font-medium text-teal-800 underline-offset-2 hover:underline dark:text-teal-300" href="{{ company.website }}" rel="noopener noreferrer" target="_blank">{{ company.website }}</a></dd>
+            </div>
+          {% endif %}
+        </dl>
+        {% include "companies/partials/source.html" with snapshot=registry_snapshot %}
+      </section>
+
+      {# ----- Zarząd / wspólnicy ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="organy">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">Zarząd i organy</h2>
+        {% if company.representation_method %}
+          <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <span class="text-zinc-500">Sposób reprezentacji:</span>
+            {{ company.representation_method }}
+          </p>
+        {% endif %}
+
+        {% if roles_by_body %}
+          {% for body, roles in roles_by_body.items %}
+            <h3 class="mt-6 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ body }}</h3>
+            <ul class="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
+              {% for role in roles %}
+                <li class="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
+                  <span class="font-medium">
+                    {{ role.shown_name }}
+                    {% if role.official_name %}<span class="ml-1 align-middle text-[11px] font-normal text-zinc-400" title="{{ role.official_name.source_note }}{% if role.official_name.odpis_date %}, stan na {{ role.official_name.odpis_date|date:'j E Y' }}{% endif %}">(z odpisu urzędowego)</span>{% endif %}
+                  </span>
+                  <span class="text-zinc-500">
+                    {{ role.function }}
+                    {% if role.suspended %}<span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">zawieszony</span>{% endif %}
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+        {% else %}
+          <p class="mt-3 text-sm text-zinc-500">Brak danych o organach w zapisanym odpisie.</p>
+        {% endif %}
+
+        {% if any_masked %}
+          <div class="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+            <strong class="font-medium text-zinc-800 dark:text-zinc-200">Dlaczego imiona i nazwiska są zamaskowane?</strong>
+            Skład organów jest jawny, ale <em>otwarte API KRS</em> Ministerstwa Sprawiedliwości zwraca imiona i nazwiska
+            w postaci zanonimizowanej (np. „I******* F*****”). Pełne dane w trybie maszynowym („Full API”) dostają wyłącznie
+            podmioty z decyzją Ministra Sprawiedliwości (art. 4c i n. ustawy o KRS). Pełny skład zarządu zobaczysz na odpisie
+            pobranym bezpłatnie z
+            <a class="underline hover:text-zinc-900 dark:hover:text-zinc-100" href="{{ krs_search_url }}" rel="noopener noreferrer" target="_blank">oficjalnej wyszukiwarki KRS</a>{% if company.krs %}, wpisz numer KRS <span class="tabular-nums">{{ company.krs }}</span>{% endif %}.
+            Nigdy nie pokazujemy numerów PESEL.
+          </div>
+        {% endif %}
+
+        {% if shareholdings %}
+          <h3 class="mt-8 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Wspólnicy / akcjonariat</h3>
+          <ul class="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
+            {% for s in shareholdings %}
+              <li class="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
+                <span class="font-medium">
+                  {% if s.shareholder_company %}
+                    <a class="hover:underline" href="{{ s.shareholder_company.get_absolute_url }}">{{ s.shareholder_name }}</a>
+                  {% else %}
+                    {{ s.shareholder_name }}
+                  {% endif %}
+                </span>
+                <span class="text-zinc-500">
+                  {% if s.share_count %}{{ s.share_count }} {% endif %}
+                  {% if s.share_value %}{{ s.share_value|pl_money:s.share_currency }}{% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% include "companies/partials/source.html" with snapshot=krs_snapshot %}
+      </section>
+
+      {# ----- PKD ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="pkd">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">PKD</h2>
+        {% if pkd_primary or pkd_other %}
+          <ul class="mt-4 space-y-2 text-sm">
+            {% for item in pkd_primary %}
+              <li>
+                <span class="mr-2 rounded bg-teal-50 px-1.5 py-0.5 text-xs font-medium text-teal-900 dark:bg-teal-950 dark:text-teal-200">przeważający</span>
+                <span class="font-medium tabular-nums">{{ item.code }}</span>
+                <span class="text-zinc-600 dark:text-zinc-300">· {{ item.description }}</span>
+              </li>
+            {% endfor %}
+            {% for item in pkd_other %}
+              <li>
+                <span class="font-medium tabular-nums">{{ item.code }}</span>
+                <span class="text-zinc-600 dark:text-zinc-300">· {{ item.description }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="mt-3 text-sm text-zinc-500">Brak kodów PKD w zapisanym odpisie.</p>
+        {% endif %}
+        {% include "companies/partials/source.html" with snapshot=krs_snapshot %}
+      </section>
+    </div>
+
+    <aside class="space-y-6">
+      {# ----- Dane rejestrowe ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="rejestr">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">Dane rejestrowe</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          <div>
+            <dt class="text-zinc-500">Rejestr</dt>
+            <dd class="font-medium">{{ company.get_registry_display|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500">Data wpisu do KRS</dt>
+            <dd class="font-medium">{{ company.registered_at|date:"j E Y"|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500">Ostatni wpis</dt>
+            <dd class="font-medium">
+              {{ company.last_entry_at|date:"j E Y"|default:"-" }}
+              {% if company.last_entry_number %} <span class="text-zinc-400">#{{ company.last_entry_number }}</span>{% endif %}
+            </dd>
+          </div>
+          {% if company.registry_court %}
+            <div>
+              <dt class="text-zinc-500">Sąd ostatniego wpisu</dt>
+              <dd class="mt-0.5 leading-relaxed">{{ company.registry_court }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+        {% include "companies/partials/source.html" with snapshot=krs_snapshot %}
+      </section>
+
+      {# ----- VAT ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="vat">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">Status VAT</h2>
+        {% if vat %}
+          <p class="mt-3 text-2xl font-medium tracking-tight">{{ vat.status }}</p>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div>
+              <dt class="text-zinc-500">Na dzień</dt>
+              <dd class="font-medium">{{ vat.checked_on|date:"j E Y" }}</dd>
+            </div>
+            {% if vat.registration_legal_date %}
+              <div>
+                <dt class="text-zinc-500">Data rejestracji VAT</dt>
+                <dd class="font-medium">{{ vat.registration_legal_date|date:"j E Y" }}</dd>
+              </div>
+            {% endif %}
+            {% if vat.address and not is_sole_trader %}
+              <div>
+                <dt class="text-zinc-500">Adres z wykazu</dt>
+                <dd class="leading-relaxed">{{ vat.address }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+          {% include "companies/partials/source.html" with snapshot=vat_snapshot %}
+        {% else %}
+          <p class="mt-3 text-sm text-zinc-500">Brak odczytu z białej listy VAT.</p>
+        {% endif %}
+      </section>
+
+      {# ----- CEIDG ----- #}
+      {% if company.ceidg_snapshot_id %}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="ceidg">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">CEIDG</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          <div>
+            <dt class="text-zinc-500">Status działalności</dt>
+            <dd class="font-medium">{{ ceidg_status_label|default:"-" }}</dd>
+          </div>
+          {% if company.ceidg_started_on %}
+            <div>
+              <dt class="text-zinc-500">Data rozpoczęcia</dt>
+              <dd class="font-medium">{{ company.ceidg_started_on|date:"j E Y" }}</dd>
+            </div>
+          {% endif %}
+          <div>
+            <dt class="text-zinc-500">Miejsce wykonywania działalności</dt>
+            <dd class="font-medium">{{ company.seat_line|default:"-" }}</dd>
+          </div>
+        </dl>
+        <p class="mt-3 text-xs text-zinc-500">Bez adresu ulicznego, telefonu i e-maila (RODO).</p>
+        {% include "companies/partials/source.html" with snapshot=ceidg_snapshot %}
+      </section>
+      {% endif %}
+
+      {# ----- UE: VIES i LEI ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="ue">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">VAT-UE i LEI</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          <div>
+            <dt class="text-zinc-500">VAT-UE (VIES){% if company.nip %} · PL{{ company.nip }}{% endif %}</dt>
+            <dd class="font-medium">
+              {% if company.vies_valid is None %}
+                <span class="text-zinc-500">nie sprawdzono</span>
+              {% elif company.vies_valid %}
+                aktywny
+              {% else %}
+                nieaktywny
+              {% endif %}
+              {% if company.vies_checked_at %}<span class="block text-xs font-normal text-zinc-500">na dzień {{ company.vies_checked_at|date:"j E Y, H:i" }}</span>{% endif %}
+            </dd>
+          </div>
+          {% if vies_snapshot %}{% include "companies/partials/source.html" with snapshot=vies_snapshot %}{% endif %}
+          <div>
+            <dt class="text-zinc-500">LEI</dt>
+            <dd class="font-medium">
+              {% if company.lei %}
+                <span class="tabular-nums">{{ company.lei }}</span>
+                {% if company.lei_status %}<span class="ml-1 text-xs font-normal text-zinc-500">({{ company.lei_status|lower }})</span>{% endif %}
+                {% if company.lei_next_renewal %}<span class="block text-xs font-normal text-zinc-500">następne odnowienie: {{ company.lei_next_renewal|date:"j E Y" }}</span>{% endif %}
+              {% else %}
+                <span class="text-zinc-500">{% if gleif_snapshot %}brak{% else %}brak w bazie GLEIF albo nie sprawdzono{% endif %}</span>
+              {% endif %}
+            </dd>
+          </div>
+          {% if gleif_snapshot %}{% include "companies/partials/source.html" with snapshot=gleif_snapshot %}{% endif %}
+        </dl>
+        <form method="post" action="{% url 'refresh-external' company.pk %}" class="mt-4">
+          {% csrf_token %}
+          <button type="submit" class="text-xs font-medium text-teal-800 underline-offset-2 hover:underline dark:text-teal-300">Sprawdź teraz w VIES{% if company.krs or company.lei %} i GLEIF{% endif %}{% if ceidg_enabled and not company.krs %} oraz CEIDG{% endif %}</button>
+        </form>
+      </section>
+
+      {# ----- Źródła ----- #}
+      <section class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900" id="zrodla">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-zinc-500">Źródła</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          {% for snap in snapshots %}
+            <li>
+              <a class="font-medium text-teal-800 hover:underline dark:text-teal-300" href="{{ snap.url }}" rel="noopener noreferrer" target="_blank">{{ snap.get_source_display }}</a>
+              <p class="text-xs text-zinc-500">pobrano {{ snap.retrieved_at|date:"j E Y, H:i" }}{% if snap.note %} · {{ snap.note }}{% endif %}</p>
+            </li>
+          {% empty %}
+            <li class="text-zinc-500">Brak zapisanych zrzutów.</li>
+          {% endfor %}
+        </ul>
+        {% if company.krs %}
+          <p class="mt-4 text-xs text-zinc-500">
+            Odpis urzędowy (PDF) pobierzesz z
+            <a class="underline hover:text-zinc-800 dark:hover:text-zinc-200" href="https://wyszukiwarka-krs.ms.gov.pl/" rel="noopener noreferrer" target="_blank">wyszukiwarki KRS</a>.
+          </p>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</article>
+{% endblock %}

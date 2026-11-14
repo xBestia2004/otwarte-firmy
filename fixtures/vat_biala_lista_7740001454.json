@@ -1,0 +1,31 @@
+{
+  "_komentarz": "DANE PRZYKŁADOWE. Odpowiedź z API białej listy VAT (wl-api.mf.gov.pl). Numery rachunków i dane kontaktowe usunięte, w MVP nie przechowujemy IBAN-ów.",
+  "_zrodlo_url": "https://wl-api.mf.gov.pl/api/search/nip/7740001454?date=2026-11-13",
+  "_pobrano": "2026-11-13T00:32:30+01:00",
+  "result": {
+    "subject": {
+      "name": "ORLEN SPÓŁKA AKCYJNA",
+      "nip": "7740001454",
+      "statusVat": "Czynny",
+      "regon": "610188201",
+      "pesel": null,
+      "krs": "0000028860",
+      "residenceAddress": "CHEMIKÓW 7, 09-411 PŁOCK",
+      "workingAddress": null,
+      "representatives": [],
+      "authorizedClerks": [],
+      "partners": [],
+      "registrationLegalDate": "1993-07-05",
+      "registrationDenialDate": null,
+      "registrationDenialBasis": null,
+      "restorationDate": null,
+      "restorationBasis": null,
+      "removalDate": null,
+      "exemptionSmeDate": null,
+      "removalBasis": null,
+      "hasVirtualAccounts": true
+    },
+    "requestDateTime": "13-11-2026 00:33:53",
+    "requestId": "js931-998k96h"
+  }
+}

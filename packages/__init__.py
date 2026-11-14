@@ -1,0 +1,1 @@
+"""Pakiety pomocnicze (poza Django)."""
