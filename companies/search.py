@@ -20,9 +20,9 @@ from django.core.cache import cache
 from django.urls import reverse
 
 from companies.models import Company
-from packages.ingest.ceidg import CeidgClient, CeidgError, STATUS_LABELS, ceidg_enabled
+from packages.ingest.ceidg import STATUS_LABELS, CeidgClient, CeidgError, ceidg_enabled
 from packages.ingest.gleif import GleifClient, GleifError, GleifNotFound
-from packages.ingest.identifiers import detect_query, normalize_regon, only_digits
+from packages.ingest.identifiers import detect_query, normalize_regon
 from packages.ingest.vies import ViesClient, ViesError
 
 logger = logging.getLogger(__name__)

@@ -11,16 +11,15 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from companies.enrich import refresh_external as refresh_external_sources
 from companies.export import annotated_roles
-
 from companies.forms import FetchForm, ObjectionForm, SearchForm
 from companies.models import Company, Role
+from companies.search import SearchOutcome, hit_from_company, unified_search
 from companies.services import (
     fetch_and_store,
     fetch_and_store_by_identifier,
     search_local_companies,
 )
 from packages.ingest.bir import BirAPIError, BirNotFound
-from companies.search import SearchOutcome, hit_from_company, unified_search
 from packages.ingest.ceidg import STATUS_LABELS as CEIDG_STATUS_LABELS
 from packages.ingest.ceidg import TOKEN_REQUEST_URL, ceidg_enabled
 from packages.ingest.gleif import GleifClient, GleifError, GleifNotFound

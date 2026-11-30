@@ -312,7 +312,6 @@ def load_example_orlen(force: bool = False) -> Company:
     )
 
     # VAT: żywe API, w razie wpadki: fixture
-    vat_note = note
     try:
         vat = VatClient().search_by_nip(company.nip or "7740001454")
         persist_vat_status(company, vat, note="pobrane na żywo z białej listy VAT (MF)")

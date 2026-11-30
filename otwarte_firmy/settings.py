@@ -38,7 +38,7 @@ def _env_list(name: str, default: list[str] | None = None) -> list[str]:
 
 
 SECRET_KEY = _env("SECRET_KEY", "dev-only-zmien-mnie-przed-produkcja")
-DEBUG = _env_bool("DEBUG", True)
+DEBUG = _env_bool("DEBUG", False)
 if not DEBUG and SECRET_KEY.startswith(("dev-only", "zmien-mnie")):
     from django.core.exceptions import ImproperlyConfigured
 

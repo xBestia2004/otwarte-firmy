@@ -344,7 +344,7 @@ class BirClient:
         """Klient zawsze ma czym się zalogować (klucz własny albo oficjalny testowy)."""
         return bool(self.api_key)
 
-    def __enter__(self) -> "BirClient":
+    def __enter__(self) -> BirClient:
         self.login()
         return self
 
@@ -486,7 +486,7 @@ class BirClient:
                 logger.warning("Nie udało się pobrać raportu pełnego BIR dla REGON %s", regon, exc_info=True)
 
         praw = (reports.get(REPORT_OS_PRAWNA) or [None])[0]
-        fiz_og = (reports.get(REPORT_OS_FIZYCZNA_OGOLNE) or [None])[0]
+        _fiz_og = (reports.get(REPORT_OS_FIZYCZNA_OGOLNE) or [None])[0]
         activity_name = ACTIVITY_REPORT_BY_SILOS.get(silos or -1)
         fiz_act = (reports.get(activity_name) or [None])[0] if activity_name else None
 

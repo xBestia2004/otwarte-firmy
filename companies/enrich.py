@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from companies.models import Company, PkdCode, SourceSnapshot
+from packages.ingest.ceidg import PUBLIC_SEARCH_URL as CEIDG_PUBLIC_SEARCH_URL
 from packages.ingest.ceidg import (
     CeidgClient,
     CeidgError,
@@ -22,7 +23,6 @@ from packages.ingest.ceidg import (
     CeidgNotFound,
     ceidg_enabled,
 )
-from packages.ingest.ceidg import PUBLIC_SEARCH_URL as CEIDG_PUBLIC_SEARCH_URL
 from packages.ingest.gleif import GleifClient, GleifError, GleifNotFound, LeiRecord
 from packages.ingest.identifiers import is_valid_nip, only_digits
 from packages.ingest.vies import ViesClient, ViesError, ViesResult

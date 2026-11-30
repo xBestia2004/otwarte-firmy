@@ -86,14 +86,8 @@ class ParserAndRedactTests(SimpleTestCase):
 from unittest.mock import patch
 
 import httpx
-from django.test import TestCase
 
 from packages.ingest.bir import (
-    extract_soap_xml,
-    ACTION_GETVALUE,
-    ACTION_RAPORT,
-    ACTION_SZUKAJ,
-    ACTION_WYLOGUJ,
     ACTION_ZALOGUJ,
     OFFICIAL_TEST_KEY,
     REPORT_OS_PRAWNA,
@@ -101,6 +95,7 @@ from packages.ingest.bir import (
     BirClient,
     BirNotFound,
     extract_krs,
+    extract_soap_xml,
     parse_result_records,
 )
 from packages.ingest.redact import redact_sole_trader
@@ -231,7 +226,6 @@ class BirClientSoapTests(SimpleTestCase):
         # Oficjalny WSDL / XSD: tylko Krs, Krsy, Nip, Nipy, Regon, Regony9zn, Regony14zn.
         from packages.ingest import bir as bir_mod
 
-        source = Path(bir_mod.__file__).read_text(encoding="utf-8")
         self.assertIn("ParametryWyszukiwania", Path(bir_mod.__file__).read_text(encoding="utf-8") or "Nip")
         # Klient nie wystawia search_by_name.
         self.assertFalse(hasattr(BirClient, "search_by_name"))
@@ -337,9 +331,7 @@ class BirClientSoapTests(SimpleTestCase):
         self.assertEqual(entity.krs, "0000028860")
         self.assertEqual(entity.typ, "P")
         self.assertIn("Chemików", entity.street)
-        payload = client.redacted_payload(entity) if False else BirClient(api_key="x", env="test").redacted_payload(entity)
         # e-mail z raportu nie trafia do zrzutu
-        blob = str(entity.reports)
         # redacted_payload na nowym kliencie użyje is_test=True i zredaguje reports
         cleaned = BirClient(api_key="x", env="test").redacted_payload(entity)
         self.assertNotIn("tajne@orlen.example", str(cleaned))

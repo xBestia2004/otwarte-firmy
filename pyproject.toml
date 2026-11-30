@@ -15,18 +15,24 @@ dependencies = [
   "python-dotenv>=1.0,<2",
   "gunicorn>=23,<24",
   "whitenoise>=6.8,<7",
+  "fpdf2>=2.8,<3",
 ]
 
 [project.optional-dependencies]
 dev = ["ruff"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
+# długie linie to głównie teksty i URL-e; pilnuje ich przegląd, nie CI
+ignore = ["E501"]
 select = ["E", "F", "I", "UP"]
 
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests*.py" = ["E402"]

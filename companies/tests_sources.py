@@ -18,7 +18,6 @@ from companies.enrich import enrich_gleif, enrich_vies, persist_ceidg_firm
 from companies.models import Company, OfficialPersonName, Role, SourceSnapshot, matches_mask
 from companies.services import persist_parsed_company
 from packages.ingest.ceidg import parse_firm
-from packages.ingest.gleif import parse_record
 from packages.ingest.parser_krs import parse_odpis_aktualny
 from packages.ingest.tests_clients import CEIDG_FIRMA, CEIDG_FIRMY, _mock_client
 from packages.ingest.vies import ViesResult

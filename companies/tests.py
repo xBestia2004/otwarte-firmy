@@ -1,10 +1,11 @@
+import json
+from pathlib import Path
+
 from django.test import TestCase
 from django.urls import reverse
 
-from packages.ingest.parser_krs import parse_odpis_aktualny
-import json
-from pathlib import Path
 from companies.services import persist_parsed_company
+from packages.ingest.parser_krs import parse_odpis_aktualny
 
 
 class ExampleProfileTests(TestCase):
@@ -78,8 +79,8 @@ class ExampleProfileTests(TestCase):
 
 from unittest.mock import patch
 
-from companies.models import Company, SourceSnapshot
-from companies.services import fetch_and_store_by_identifier, persist_bir_entity
+from companies.models import SourceSnapshot
+from companies.services import persist_bir_entity
 from packages.ingest.bir import BirEntity, BirNotFound
 
 

@@ -1,5 +1,6 @@
 # Otwarte Firmy
 
+[![CI](https://github.com/xBestia2004/otwarte-firmy/actions/workflows/ci.yml/badge.svg)](https://github.com/xBestia2004/otwarte-firmy/actions/workflows/ci.yml)
 [![Licencja: AGPL-3.0](https://img.shields.io/badge/licencja-AGPL--3.0-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB.svg)](https://www.python.org/)
 [![Django 5](https://img.shields.io/badge/django-5.x-0C4B33.svg)](https://www.djangoproject.com/)

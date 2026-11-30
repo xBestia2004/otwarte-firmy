@@ -131,7 +131,7 @@ class KrsClient:
     def human_register_url(krs: str) -> str:
         """Publiczna wyszukiwarka odpisów (PDF): link „zobacz w rejestrze"."""
         krs = normalize_krs(krs)
-        return f"https://wyszukiwarka-krs.ms.gov.pl/"
+        return "https://wyszukiwarka-krs.ms.gov.pl/"
 
     @staticmethod
     def api_url(krs: str, rejestr: str = "P", pelny: bool = False) -> str:
